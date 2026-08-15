@@ -35,6 +35,8 @@ def reasons_for(product: ProductMap, component: Component) -> list[str]:
         lines.append("no dependents (lower structural leverage)")
     if component.notes:
         lines.append(component.notes)
+    ev = component.evidence or "unlabeled"
+    lines.append(f"evidence={ev} (status/value honesty)")
     return lines
 
 

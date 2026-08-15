@@ -1,0 +1,25 @@
+meta:
+  id: evidence-fixture
+  name: Evidence label fixture
+  version: "0.1.0"
+
+components:
+  - id: core
+    name: Core
+    status: 0.9
+    value: high
+    evidence: known
+    depends_on: []
+  - id: gap
+    name: Gap
+    status: 0.2
+    value: critical
+    evidence: inferred
+    depends_on:
+      - core
+  - id: unlabeled
+    name: Unlabeled
+    status: 0.1
+    value: high
+    depends_on:
+      - gap

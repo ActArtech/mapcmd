@@ -8,6 +8,8 @@ MapCmd turns a multi-component product into a YAML map (status, value, dependenc
 
 Adjacent categories (LikeC4, Backstage, Wardley, ADRs, radars, RICE CLIs) and what we copy vs refuse: [docs/FEATURE-CLARITY.md](./docs/FEATURE-CLARITY.md).
 
+How to write an honest map (`evidence: known|inferred`): [docs/AUTHORING.md](./docs/AUTHORING.md).
+
 ## Results (synthetic Atlas map)
 
 | Question | Before (typical) | After (`mapcmd`) |

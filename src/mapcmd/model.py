@@ -33,6 +33,7 @@ class Component:
     tags: list[str] = field(default_factory=list)
     notes: str = ""
     links: list[str] = field(default_factory=list)
+    evidence: str = ""
 
     @property
     def value_num(self) -> float:
@@ -144,6 +145,7 @@ def load_map(path: str | Path) -> ProductMap:
                 tags=[str(x) for x in (item.get("tags") or [])],
                 notes=str(item.get("notes") or ""),
                 links=[str(x) for x in (item.get("links") or [])],
+                evidence=str(item.get("evidence") or "").strip().lower(),
             )
         )
 
@@ -171,5 +173,10 @@ def validate_refs(product: ProductMap) -> list[str]:
         if comp.value_label == "critical" and comp.status < 0.5:
             warnings.append(
                 f"{comp.id}: critical value with status {comp.status:.2f} (gap)"
+            )
+        if comp.evidence not in ("known", "inferred"):
+            warnings.append(
+                f"{comp.id}: set evidence: known or inferred "
+                "(status/value is otherwise unlabeled judgment)"
             )
     return warnings

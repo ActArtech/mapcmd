@@ -118,6 +118,7 @@ def cmd_show(args: argparse.Namespace) -> int:
         "dependents": [d.id for d in product.dependents_of(c.id)],
         "notes": c.notes,
         "tags": c.tags,
+        "evidence": c.evidence or "unlabeled",
     }
     if args.format == "json":
         print(json.dumps(payload, indent=2))
@@ -125,7 +126,8 @@ def cmd_show(args: argparse.Namespace) -> int:
     print(f"{c.name}  ({c.id})")
     if c.description:
         print(c.description)
-    print(f"status={c.status:.2f}  value={c.value_label}  owner={c.owner}")
+    ev = c.evidence or "unlabeled"
+    print(f"status={c.status:.2f}  value={c.value_label}  owner={c.owner}  evidence={ev}")
     print("depends_on: " + (", ".join(c.depends_on) or "(none)"))
     print("dependents: " + (", ".join(payload["dependents"]) or "(none)"))
     if c.notes:
