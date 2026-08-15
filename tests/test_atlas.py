@@ -2,7 +2,7 @@ from pathlib import Path
 
 from mapcmd.cli import main
 from mapcmd.model import load_map
-from mapcmd.score import gaps, rank
+from mapcmd.score import choose_next, gaps, rank
 
 ATLAS = Path(__file__).resolve().parents[1] / "examples" / "atlas-compliance.map.yaml"
 
@@ -34,7 +34,7 @@ def test_cli_next_json_matches_rank(capsys):
     import json
 
     product = load_map(ATLAS)
-    expected = rank(product)[0].component.id
+    expected = choose_next(product).recommendation.component.id
     code = main(["--map", str(ATLAS), "--format", "json", "next"])
     assert code == 0
     payload = json.loads(capsys.readouterr().out)

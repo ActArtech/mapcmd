@@ -27,6 +27,8 @@ A map is only as honest as `status` and `value`. The CLI will rank fiction confi
 3. `depends_on` is **direct** only. Transitive dependents are not scored.
 4. If a lane exists in the product UI but not in the legal system, that mismatch is a component (or a note on both sides).
 5. Keep real maps out of `examples/` and out of the public GitHub tree. Use `maps/private/`.
+6. **Outcomes are not `next`.** A P0 like "unaided owner path" is `type: outcome` (or `goal` / `bet`). It may show as **GAP (not next)**. `next` is a **blocker** that other nodes depend on.
+7. Do not mark the slogan critical+empty and expect leverage. Do not add fake `depends_on` to make a goal look structural.
 
 ## Run
 

@@ -37,7 +37,7 @@ Cold path under a minute after Python is available. No API key.
 | `mapcmd validate` | Ids, deps, status range |
 | `mapcmd status` | Counts, avg completeness, top gap |
 | `mapcmd list` / `show <id>` | Inventory |
-| `mapcmd next` | Ranked recommendation + reasons + counter |
+| `mapcmd next` | What to **build** (unlocks others). 0-dep / outcome holes print as GAP (not next) |
 | `mapcmd gaps` | High-value incomplete |
 | `mapcmd impact <id>` | Upstream / downstream |
 | `mapcmd why <id>` | Transparent formula for one node |

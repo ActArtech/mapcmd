@@ -72,9 +72,65 @@ def rank(product: ProductMap) -> list[Ranked]:
 
 
 def gaps(product: ProductMap, min_value: float = 0.75, max_status: float = 0.55) -> list[Ranked]:
-    """High/critical value and still incomplete."""
+    """High/critical value and still incomplete (includes 0-dep outcomes)."""
     return [
         item
         for item in rank(product)
         if item.component.value_num >= min_value and item.component.status <= max_status
     ]
+
+
+OUTCOME_TYPES = frozenset({"outcome", "goal", "bet"})
+INCOMPLETE = 1.0
+
+
+def is_outcome(component: Component) -> bool:
+    return component.type.strip().lower() in OUTCOME_TYPES
+
+
+def is_incomplete(component: Component) -> bool:
+    return component.status < INCOMPLETE
+
+
+def has_dependents(product: ProductMap, component: Component) -> bool:
+    return bool(product.dependents_of(component.id))
+
+
+def next_eligible(product: ProductMap, component: Component) -> bool:
+    """Buildable leverage nodes. Outcomes and lone 0-dep holes are not next."""
+    if is_outcome(component):
+        return False
+    any_blocker = any(
+        is_incomplete(c) and has_dependents(product, c) for c in product.components
+    )
+    if any_blocker and not has_dependents(product, component):
+        return False
+    return True
+
+
+@dataclass
+class NextChoice:
+    recommendation: Ranked
+    raw_top: Ranked
+    gap: Ranked | None
+
+
+def choose_next(product: ProductMap) -> NextChoice:
+    """Raw score order stays honest. next may skip a 0-dep / outcome winner."""
+    ranked = rank(product)
+    raw_top = ranked[0]
+    eligible = [item for item in ranked if next_eligible(product, item.component)]
+    pick = eligible[0] if eligible else raw_top
+    gap: Ranked | None = None
+    if pick.component.id != raw_top.component.id:
+        gap = raw_top
+        pick.counters = [
+            f"{raw_top.component.id} is the raw-score hole but blocks nothing "
+            "or is an outcome"
+        ] + list(pick.counters)
+    elif is_outcome(raw_top.component) or (
+        not has_dependents(product, raw_top.component)
+        and any(has_dependents(product, i.component) for i in ranked)
+    ):
+        gap = raw_top
+    return NextChoice(recommendation=pick, raw_top=raw_top, gap=gap)

@@ -8,7 +8,7 @@ from typing import Any
 
 from mapcmd import __version__
 from mapcmd.model import MapError, load_map, validate_refs
-from mapcmd.score import gaps, rank
+from mapcmd.score import choose_next, gaps, rank
 
 
 def _default_map() -> Path:
@@ -136,12 +136,19 @@ def cmd_show(args: argparse.Namespace) -> int:
 
 
 def _next_payload(product) -> dict[str, Any]:
-    ranked = rank(product)
-    top = ranked[0]
-    alts = [
-        {"id": r.component.id, "rank": i + 2, "score": round(r.score, 3)}
-        for i, r in enumerate(ranked[1:3])
-    ]
+    choice = choose_next(product)
+    top = choice.recommendation
+    raw = choice.raw_top
+    gap = None
+    if choice.gap is not None:
+        g = choice.gap
+        gap = {
+            "id": g.component.id,
+            "score": round(g.score, 3),
+            "dependents": len(g.dependents),
+            "type": g.component.type or "component",
+            "reason": "blocks nothing or is an outcome; not a build next",
+        }
     return {
         "map_id": product.id,
         "recommendation": {
@@ -151,9 +158,16 @@ def _next_payload(product) -> dict[str, Any]:
             "score": round(top.score, 3),
             "reasons": top.reasons,
             "counters": top.counters,
+            "dependents": [d.id for d in top.dependents],
             "confidence": "medium-high",
         },
-        "alternatives": alts,
+        "gap_not_next": gap,
+        "raw_top_id": raw.component.id,
+        "alternatives": [
+            {"id": r.component.id, "score": round(r.score, 3)}
+            for r in rank(product)
+            if r.component.id != top.component.id
+        ][:2],
     }
 
 
@@ -164,13 +178,19 @@ def cmd_next(args: argparse.Namespace) -> int:
     if args.format == "json":
         print(json.dumps(payload, indent=2))
         return 0
+    gap = payload.get("gap_not_next")
+    if gap:
+        print(
+            f"GAP (not next): {gap['id']}  score={gap['score']:.2f}  "
+            f"blocks nothing or is an outcome"
+        )
     print(f"NEXT: {rec['id']}")
     print(f"Score: {rec['score']:.2f}  (value x incompleteness x dependents)")
     print("Reasons:")
     for line in rec["reasons"]:
         print(f"  - {line}")
     print("Counters (challenge):")
-    for line in rec["counters"]:
+    for line in rec["counters"] or ["(none)"]:
         print(f"  - {line}")
     if payload["alternatives"]:
         alt = ", ".join(a["id"] for a in payload["alternatives"])

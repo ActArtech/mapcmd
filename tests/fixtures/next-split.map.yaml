@@ -1,0 +1,37 @@
+meta:
+  id: next-split
+  name: Next vs gap fixture
+  version: "0.1.0"
+  description: >
+    0-dep critical hole would win raw score. An incomplete blocker has dependents.
+    next must pick the blocker.
+
+scoring:
+  status_weight: 1.0
+  value_weight: 1.0
+  dependency_weight: 1.0
+
+components:
+  - id: platform
+    name: Platform
+    status: 0.90
+    value: high
+    type: service
+    evidence: known
+    depends_on: []
+  - id: blocker
+    name: Blocker
+    status: 0.50
+    value: high
+    type: capability
+    evidence: known
+    depends_on:
+      - platform
+  - id: empty-goal
+    name: Empty goal
+    status: 0.20
+    value: critical
+    type: outcome
+    evidence: known
+    depends_on:
+      - blocker
