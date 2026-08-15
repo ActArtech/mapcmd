@@ -1,0 +1,141 @@
+# Synthetic sample only. No real client data.
+# Atlas Compliance Platform - public case study map for MapCmd.
+# Purpose: demonstrate structural + value mapping and decision surface.
+
+meta:
+  id: atlas-compliance
+  name: Atlas Compliance Platform
+  version: "0.1.0"
+  description: >
+    Synthetic multi-component compliance platform used to show
+    prioritization, gaps, and dependency impact. Not a real product map.
+
+scoring:
+  status_weight: 1.0
+  value_weight: 1.2
+  dependency_weight: 1.0
+
+components:
+  - id: auth-service
+    name: Auth Service
+    description: Identity, sessions, and role checks for all compliance apps.
+    status: 0.85
+    value: critical
+    owner: platform
+    type: service
+    fit: 0.9
+    effort: medium
+    depends_on: []
+    tags: [security, platform]
+    notes: Core and mostly stable. Not the main leverage gap.
+
+  - id: document-intake
+    name: Document Intake
+    description: Upload, OCR handoff, and basic classification of submissions.
+    status: 0.70
+    value: high
+    owner: data
+    type: capability
+    fit: 0.75
+    effort: medium
+    depends_on:
+      - auth-service
+    tags: [data, pipeline]
+    notes: Good enough for demos; quality still uneven on scans.
+
+  - id: policy-engine
+    name: Policy Engine
+    description: Rules and control definitions that classify evidence and gaps.
+    status: 0.35
+    value: critical
+    owner: compliance
+    type: service
+    fit: 0.55
+    effort: high
+    depends_on:
+      - auth-service
+    tags: [compliance, rules]
+    notes: Incomplete rules make downstream evidence less trustworthy.
+
+  - id: evidence-collector
+    name: Evidence Collector
+    description: Gathers and normalizes evidence packages against controls.
+    status: 0.25
+    value: critical
+    owner: compliance
+    type: capability
+    fit: 0.45
+    effort: high
+    depends_on:
+      - auth-service
+      - document-intake
+      - policy-engine
+    tags: [compliance, evidence]
+    notes: High-value bottleneck. Blocks questionnaire value and audit export.
+
+  - id: questionnaire-runner
+    name: Questionnaire Runner
+    description: Turns security questionnaires into structured tasks and answers.
+    status: 0.55
+    value: high
+    owner: product
+    type: module
+    fit: 0.60
+    effort: medium
+    depends_on:
+      - auth-service
+      - evidence-collector
+      - policy-engine
+    tags: [product, ux]
+    notes: UI looks ahead of backend reliability.
+
+  - id: audit-pack-export
+    name: Audit Pack Export
+    description: Exports evidence packs for auditors and external reviews.
+    status: 0.30
+    value: high
+    owner: product
+    type: capability
+    fit: 0.50
+    effort: medium
+    depends_on:
+      - evidence-collector
+      - policy-engine
+    tags: [export, compliance]
+    notes: Cannot claim done without reliable evidence-collector.
+
+  - id: client-portal
+    name: Client Portal
+    description: Customer-facing status, requests, and report downloads.
+    status: 0.65
+    value: medium
+    owner: product
+    type: module
+    fit: 0.70
+    effort: medium
+    depends_on:
+      - auth-service
+      - questionnaire-runner
+      - audit-pack-export
+    tags: [ux, portal]
+    notes: Often over-polished relative to evidence depth.
+
+  - id: notifications
+    name: Notifications
+    description: Email and in-app alerts for tasks, deadlines, and exports.
+    status: 0.80
+    value: low
+    owner: platform
+    type: service
+    fit: 0.85
+    effort: low
+    depends_on:
+      - auth-service
+    tags: [platform]
+    notes: Easy wins already taken; low strategic leverage remaining.
+
+# Expected demo narrative (not consumed by schema):
+# - Before: teams polish client-portal and notifications.
+# - MapCmd next: policy-engine (critical, 3 direct dependents).
+# - Counter: evidence-collector is more incomplete.
+# - Portal and notifications stay low leverage.
